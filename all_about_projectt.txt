@@ -1,0 +1,513 @@
+================================================================================
+              ALL ABOUT THE PROJECT: lib-management
+              Library Management System - Complete Documentation
+================================================================================
+
+Last Updated : 2026-03-28
+Project Path : C:\Users\sahil\Desktop\lib-management
+
+================================================================================
+1. WHAT IS THIS PROJECT?
+================================================================================
+
+"lib-management" is a full-stack, web-based Library Management System (LMS)
+built for library administrators (librarians). It allows a librarian to:
+
+  - Manage the library's book inventory (add, edit, delete books)
+  - Manage library members / readers (add, edit, delete readers)
+  - Issue books to members and mark them as returned
+  - View a live analytics dashboard with charts
+  - Receive real-time notifications for low stock and library events
+  - Search books and readers from the top navbar
+  - Send automated emails to members (welcome + book issued confirmation)
+  - Reset their admin password via email
+
+The system is entirely cloud-based, meaning data is stored in Google Firebase
+and the app can be accessed from any browser without installing anything.
+
+================================================================================
+2. TECH STACK (TECHNOLOGIES USED)
+================================================================================
+
+FRAMEWORK    : React 19 (with JSX)
+BUNDLER      : Vite 8
+STYLING      : Tailwind CSS 3 + custom CSS classes (glass UI design)
+ROUTING      : React Router DOM v7
+BACKEND/DB   : Firebase (Firestore NoSQL database + Firebase Auth)
+EMAIL        : EmailJS (@emailjs/browser)
+CHARTS       : Recharts (bar chart, pie chart)
+ICONS        : Lucide React
+ANIMATIONS   : Framer Motion
+TOASTS       : react-hot-toast
+UI HELPERS   : clsx, tailwind-merge
+LINTING      : ESLint 9
+HOSTING      : Firebase Hosting (via firebase.json + .firebase/)
+
+================================================================================
+3. PROJECT DIRECTORY STRUCTURE
+================================================================================
+
+lib-management/
+│
+├── index.html                  --> Entry HTML file (mounts React app)
+├── vite.config.js              --> Vite build configuration
+├── tailwind.config.js          --> Tailwind CSS configuration
+├── postcss.config.js           --> PostCSS config for Tailwind
+├── eslint.config.js            --> ESLint rules
+├── package.json                --> Project metadata + npm dependencies
+├── firebase.json               --> Firebase hosting configuration
+├── .firebaserc                 --> Firebase project alias
+├── .env.local                  --> Secret environment variables (NOT shared)
+├── .env.sample                 --> Template showing required env variables
+├── .gitignore                  --> Files excluded from git
+│
+├── public/                     --> Static public assets
+├── dist/                       --> Production build output (after npm run build)
+│
+└── src/                        --> All source code
+    ├── main.jsx                --> React app entry point (mounts App into DOM)
+    ├── App.jsx                 --> Root component with routing setup
+    ├── index.css               --> Global CSS + custom utility classes
+    │
+    ├── firebase/
+    │   └── config.js           --> Firebase initialization (Auth + Firestore)
+    │
+    ├── contexts/
+    │   └── AuthContext.jsx     --> Global authentication state (React Context)
+    │
+    ├── services/               --> All Firebase/API interaction logic
+    │   ├── authService.js      --> Login, signup, logout, password reset
+    │   ├── bookService.js      --> CRUD operations for books
+    │   ├── userService.js      --> CRUD operations for readers/members
+    │   ├── transactionService.js --> Issue and return book logic
+    │   ├── notificationService.js --> Add/delete Firestore notifications
+    │   └── emailService.js     --> Send emails via EmailJS
+    │
+    ├── pages/                  --> Full pages rendered by the router
+    │   ├── Login.jsx           --> Admin login page
+    │   ├── Signup.jsx          --> Admin registration page
+    │   ├── ForgotPassword.jsx  --> Password reset request page
+    │   ├── Dashboard.jsx       --> Analytics overview page
+    │   ├── ManageBooks.jsx     --> Book inventory management page
+    │   ├── Readers.jsx         --> Library members management page
+    │   └── Transactions.jsx    --> Issue/return book transactions page
+    │
+    └── components/
+        ├── Layout/
+        │   ├── MainLayout.jsx          --> Shell layout (sidebar + navbar + content)
+        │   ├── Sidebar.jsx             --> Left navigation sidebar
+        │   ├── TopNavbar.jsx           --> Top header bar with search + notifications
+        │   └── ProtectedRoute.jsx      --> Route guard (redirects if not logged in)
+        │
+        └── Modals/
+            ├── BookModal.jsx               --> Add / Edit book form modal
+            ├── ReaderModal.jsx             --> Add / Edit reader form modal
+            ├── IssueBookModal.jsx          --> Issue a book to a reader modal
+            ├── ConfirmDeleteModal.jsx      --> Confirm deletion of a book
+            └── ConfirmDeleteReaderModal.jsx --> Confirm deletion of a reader
+
+================================================================================
+4. HOW AUTHENTICATION WORKS
+================================================================================
+
+Firebase Authentication is used for admin login/signup.
+
+- The librarian signs up with an email and password.
+- Firebase stores hashed credentials securely.
+- On login, Firebase returns a user object (with uid, email, etc.).
+- AuthContext.jsx wraps the whole app in a React Context Provider.
+  It listens to Firebase's onAuthStateChanged to always know if a user
+  is logged in or not, and makes that info available to all components.
+- ProtectedRoute.jsx checks if currentUser exists via useAuth().
+  If not, it redirects to the login page (/).
+- On logout, Firebase signOut() is called, causing the app to redirect
+  to the login page automatically.
+
+Auth Service Functions (authService.js):
+  - signupUser(email, password)   --> Creates new Firebase admin account
+  - loginUser(email, password)    --> Signs in with Firebase
+  - logoutUser()                  --> Signs out from Firebase
+  - resetPassword(email)          --> Sends a password reset email via Firebase
+
+================================================================================
+5. DATABASE STRUCTURE (FIREBASE FIRESTORE)
+================================================================================
+
+Firebase Firestore is a cloud NoSQL document database. Data is organized into
+"collections" (like tables) of "documents" (like rows/records).
+
+COLLECTION: books
+  Each document represents one book title.
+  Fields:
+    - title        (string)  --> Book title
+    - author       (string)  --> Author name
+    - category     (string)  --> Genre/category (e.g. Fiction, Science)
+    - isbn         (string)  --> ISBN number
+    - quantity     (number)  --> Total copies in the library
+    - available    (number)  --> Copies currently available (not issued)
+    - isBookmarked (boolean) --> Whether the book is bookmarked
+    - createdAt    (timestamp) --> When the book was added
+
+COLLECTION: users
+  Each document represents a library member/reader.
+  Fields:
+    - name         (string)  --> Reader's full name
+    - email        (string)  --> Reader's email address
+    - phone        (string)  --> Phone number
+    - membershipId (string)  --> Unique membership ID
+    - status       (string)  --> 'active' or 'inactive'
+    - createdAt    (timestamp) --> When the reader was registered
+
+COLLECTION: transactions
+  Each document represents one book issue/return event.
+  Fields:
+    - userId       (string)  --> Firestore document ID of the reader
+    - bookId       (string)  --> Firestore document ID of the book
+    - issueDate    (string)  --> ISO date string when issued
+    - dueDate      (string)  --> ISO date string of due date (14 days from issue)
+    - returnDate   (string or null) --> ISO date string when returned, or null
+    - status       (string)  --> 'issued' or 'returned'
+    - createdAt    (timestamp) --> Server timestamp
+
+COLLECTION: notifications
+  Each document represents a notification event.
+  Fields:
+    - text         (string)  --> Notification message
+    - type         (string)  --> 'info', 'success', 'warning', or 'error'
+    - read         (boolean) --> Whether the notification has been read
+    - createdAt    (timestamp) --> When the notification was created
+
+================================================================================
+6. PAGES EXPLAINED
+================================================================================
+
+--- LOGIN PAGE (/login or /)  ------------------------------------
+  File: src/pages/Login.jsx
+  - Displays a centered card with glassmorphism styling.
+  - Email and password fields for the administrator.
+  - "Remember me" checkbox and "Forgot password?" link.
+  - On submit, calls loginUser() service.
+  - If already logged in, auto-redirects to /dashboard.
+  - Shows toast notification on error or success.
+
+--- SIGNUP PAGE (/signup)  ----------------------------------------
+  File: src/pages/Signup.jsx
+  - Allows a new admin to register with email + password.
+  - Calls signupUser() service.
+  - On success, redirects to the dashboard.
+
+--- FORGOT PASSWORD PAGE (/forgot-password)  ----------------------
+  File: src/pages/ForgotPassword.jsx
+  - Accepts an email address.
+  - Calls resetPassword() which triggers Firebase to send a reset email.
+  - Shows success/error feedback via toast.
+
+--- DASHBOARD PAGE (/dashboard)  ----------------------------------
+  File: src/pages/Dashboard.jsx
+  - The main overview page visible after login.
+  - Displays 4 live stat cards:
+      * Total Books (sum of all book quantities)
+      * Available Books (sum of available counts)
+      * Issued Books (total - available)
+      * Active Members (users with status != 'inactive')
+  - Uses Firebase onSnapshot listeners for REAL-TIME updates.
+  - Monthly Activity Bar Chart:
+      Plots book issues and returns for the last 6 months
+      using real transaction data from Firestore.
+  - Books by Category Pie Chart:
+      Shows distribution of books across genres, built from book data.
+  - All charts use the Recharts library.
+
+--- MANAGE BOOKS PAGE (/books)  -----------------------------------
+  File: src/pages/ManageBooks.jsx
+  - Lists all books with search, filter by category, and sort options.
+  - "Add Book" button opens BookModal for creating a new book entry.
+  - Each book row has Edit and Delete actions.
+  - Edit opens BookModal pre-filled with existing data.
+  - Delete opens ConfirmDeleteModal for confirmation.
+  - Inventory counts (quantity/available) are managed carefully to
+    prevent data inconsistencies.
+  - A "Repair Books" utility can fix available > quantity data errors.
+
+--- READERS / MEMBERS PAGE (/readers)  ----------------------------
+  File: src/pages/Readers.jsx
+  - Lists all registered library members.
+  - Search by name or email.
+  - "Add Reader" button opens ReaderModal.
+  - Each reader row has Edit, Delete, and Issue Book actions.
+  - Delete opens ConfirmDeleteReaderModal.
+  - Issue Book opens IssueBookModal to pick a book and issue it.
+  - When a reader is added, a welcome email is optionally sent via EmailJS.
+
+--- TRANSACTIONS PAGE (/transactions)  ----------------------------
+  File: src/pages/Transactions.jsx
+  - Lists all book issue/return records.
+  - Filter by status: All, Issued, Returned, Overdue.
+  - "Issue Book" button allows issuing a book to a reader.
+  - "Return" button on issued transactions marks the book as returned
+    and updates the book's available count in Firestore.
+  - When a book is issued, a confirmation email is optionally sent.
+  - Shows due dates and highlights overdue transactions.
+
+================================================================================
+7. COMPONENTS EXPLAINED
+================================================================================
+
+--- MAIN LAYOUT (MainLayout.jsx)  ---------------------------------
+  Wraps all protected pages.
+  Contains: Sidebar (left) + TopNavbar (top) + main content area (right).
+  Manages the sidebar's open/close state for mobile responsiveness.
+
+--- SIDEBAR (Sidebar.jsx)  ----------------------------------------
+  Fixed left navigation panel.
+  Links to: Dashboard, Manage Books, Readers/Members, Transactions.
+  Highlights the currently active route.
+  Has a Logout button at the bottom.
+  On mobile, it slides in/out.
+
+--- TOP NAVBAR (TopNavbar.jsx)  -----------------------------------
+  Fixed top header bar. Contains:
+  - Hamburger menu button (mobile only) to toggle sidebar.
+  - Global search bar: searches books by title and readers by name/email.
+    Results appear in a dropdown; clicking navigates to the relevant page.
+  - Notification bell icon with live badge:
+      * Generates automatic "Low stock" warnings (available <= 3).
+      * Generates "Out of stock" errors (available == 0).
+      * Also shows database notifications from Firestore 'notifications'
+        collection (latest 20, ordered by date).
+      * Notifications can be individually dismissed/cleared.
+  - User avatar (first letter of name/email) and display name.
+  - Logout button.
+
+--- PROTECTED ROUTE (ProtectedRoute.jsx)  -------------------------
+  A wrapper component used in App.jsx.
+  Checks if currentUser is set in AuthContext.
+  If yes: renders the child component.
+  If no: redirects to / (login page).
+
+--- BOOK MODAL (BookModal.jsx)  -----------------------------------
+  A modal dialog for adding or editing a book.
+  Form fields: Title, Author, ISBN, Category (dropdown), Quantity.
+  On submit, calls addBook() or updateBook() from bookService.
+
+--- READER MODAL (ReaderModal.jsx)  -------------------------------
+  A modal dialog for adding or editing a reader/member.
+  Form fields: Name, Email, Phone, Membership ID.
+  On add: calls addReader() from userService, then sendWelcomeEmail().
+
+--- ISSUE BOOK MODAL (IssueBookModal.jsx)  ------------------------
+  A modal dialog to issue a book to a specific reader.
+  Shows a searchable list of books with available copies.
+  On confirm: calls issueBook() from transactionService,
+  then addNotification() and sendBookIssuedEmail().
+
+--- CONFIRM DELETE MODAL (ConfirmDeleteModal.jsx)  ----------------
+  A simple confirmation dialog before deleting a book.
+  Calls deleteBook() from bookService on confirm.
+
+--- CONFIRM DELETE READER MODAL (ConfirmDeleteReaderModal.jsx)  ---
+  A simple confirmation dialog before deleting a reader.
+  Calls deleteReader() from userService on confirm.
+
+================================================================================
+8. SERVICES EXPLAINED (Business Logic Layer)
+================================================================================
+
+All Firestore and API calls are isolated into service files.
+Components import functions from these files instead of calling Firebase directly.
+This keeps the components clean and reusable.
+
+--- authService.js  -----------------------------------------------
+  signupUser(email, password)
+    --> Creates a new Firebase Auth account.
+  loginUser(email, password)
+    --> Signs in the admin via Firebase Auth.
+  logoutUser()
+    --> Signs out the current admin session.
+  resetPassword(email)
+    --> Sends a Firebase password-reset email to the given address.
+
+--- bookService.js  -----------------------------------------------
+  addBook(bookData)
+    --> Adds a new book document to Firestore 'books' collection.
+    --> Sets quantity and available to the same initial value.
+  updateBook(bookId, updatedData)
+    --> Updates a book document.
+    --> Ensures 'available' never exceeds 'quantity'.
+  deleteBook(bookId)
+    --> Permanently deletes a book document from Firestore.
+  toggleBookmark(bookId, currentStatus)
+    --> Flips the isBookmarked flag on a book.
+  repairBooksData()
+    --> One-time utility to fix any books where available > quantity.
+
+--- userService.js  -----------------------------------------------
+  addReader(readerData)
+    --> Adds a new reader document to Firestore 'users' collection.
+    --> Sets status to 'active' by default.
+  updateReader(readerId, updatedData)
+    --> Updates an existing reader's fields.
+  deleteReader(readerId)
+    --> Permanently deletes a reader document from Firestore.
+
+--- transactionService.js  ----------------------------------------
+  issueBook(userId, bookId)
+    --> First, verifies the book is still available (race-condition guard).
+    --> Creates a transaction document with status 'issued' and a due date
+        14 days from now.
+    --> Atomically decrements the book's 'available' count by 1.
+  returnBook(transactionId, bookId)
+    --> Updates the transaction to status 'returned' with today's date.
+    --> Increments the book's 'available' count by 1, clamped to 'quantity'.
+
+--- notificationService.js  ---------------------------------------
+  addNotification(text, type)
+    --> Adds a notification document to Firestore 'notifications' collection.
+    --> type can be: 'info', 'success', 'warning', 'error'.
+  deleteNotification(id)
+    --> Removes a notification document from Firestore.
+
+--- emailService.js  ----------------------------------------------
+  sendWelcomeEmail(readerData)
+    --> Uses EmailJS to send a welcome email when a new reader is added.
+    --> Template params: to_name, to_email, membership_id, reply_to.
+    --> Skips gracefully if EmailJS credentials are not in .env.local.
+  sendBookIssuedEmail(reader, book, dueDate)
+    --> Uses EmailJS to send a book-issue confirmation email.
+    --> Template params: to_name, to_email, book_title, issue_date,
+        due_date, reply_to.
+    --> Skips gracefully if EmailJS credentials are not in .env.local.
+
+================================================================================
+9. ENVIRONMENT VARIABLES (.env.local)
+================================================================================
+
+The project requires secret keys to be stored in a .env.local file.
+This file is NOT committed to source control (listed in .gitignore).
+The .env.sample file shows which variables are needed:
+
+  VITE_FIREBASE_API_KEY              --> Firebase project API key
+  VITE_FIREBASE_AUTH_DOMAIN          --> Firebase Auth domain
+  VITE_FIREBASE_PROJECT_ID           --> Firebase project ID
+  VITE_FIREBASE_STORAGE_BUCKET       --> Firebase Storage bucket
+  VITE_FIREBASE_MESSAGING_SENDER_ID  --> Firebase messaging sender ID
+  VITE_FIREBASE_APP_ID               --> Firebase app ID
+
+  VITE_EMAILJS_SERVICE_ID            --> EmailJS service ID
+  VITE_EMAILJS_PUBLIC_KEY            --> EmailJS public key
+  VITE_EMAILJS_TEMPLATE_ID           --> EmailJS template for welcome emails
+  VITE_EMAILJS_ISSUED_TEMPLATE_ID    --> EmailJS template for book-issued emails
+
+All variables must be prefixed with VITE_ so Vite exposes them to the browser.
+
+================================================================================
+10. ROUTING STRUCTURE (App.jsx)
+================================================================================
+
+Public Routes (no login required):
+  /                   --> Login page
+  /signup             --> Signup page
+  /forgot-password    --> Forgot password page
+  *                   --> Any unknown path redirects to /
+
+Protected Routes (login required, wrapped in ProtectedRoute):
+  /dashboard          --> Dashboard page
+  /books              --> Manage Books page
+  /readers            --> Readers / Members page
+  /transactions       --> Transactions page
+
+The app uses React Router DOM v7. The AuthProvider wraps the entire app
+to provide authentication context. Toasts are configured to appear
+in the top-right corner with a dark glassmorphism style.
+
+================================================================================
+11. DESIGN SYSTEM
+================================================================================
+
+The app uses a dark-mode glassmorphism design.
+
+Custom utility classes defined in index.css / Tailwind config:
+  .glass-panel     --> Frosted glass background for the sidebar/navbar
+  .glass-card      --> Frosted glass card for content sections
+  .input-field     --> Styled text input with dark background
+  .btn-primary     --> Primary action button (gradient, purple/blue)
+
+Color tokens (Tailwind custom config):
+  background       --> Deep dark background (e.g. #0f172a)
+  surface          --> Slightly lighter dark surface (e.g. #1e293b)
+  primary          --> Primary accent color (purple/indigo)
+  primaryHover     --> Darker hover state of primary
+  textMuted        --> Subtle grey text color (e.g. #94a3b8)
+  textMain         --> Main white/light text
+  border           --> Subtle border color
+
+Icons come from lucide-react and are used throughout the interface
+for visual clarity (BookOpen, Users, Bell, Search, LogOut, etc.).
+
+================================================================================
+12. HOW TO RUN THE PROJECT
+================================================================================
+
+Prerequisites:
+  - Node.js (v18 or later)
+  - npm
+  - A Firebase project with Firestore and Authentication enabled
+  - (Optional) An EmailJS account for email features
+
+Steps:
+  1. Clone or copy the project to your machine.
+  2. Open a terminal in the project root.
+  3. Install dependencies:
+       npm install
+  4. Create a .env.local file and fill in all the Firebase and EmailJS keys
+     (see section 9 above).
+  5. Start the development server:
+       npm run dev
+  6. Open your browser and go to: http://localhost:5173
+  7. Sign up as an admin, then explore the dashboard.
+
+To build for production:
+       npm run build
+  Output goes into the /dist folder.
+
+To deploy to Firebase Hosting:
+       firebase deploy
+
+================================================================================
+13. KEY FEATURES SUMMARY
+================================================================================
+
+  [x] Secure admin login / signup / forgot password (Firebase Auth)
+  [x] Real-time dashboard with live Firestore listeners
+  [x] Bar chart: Monthly issues and returns (last 6 months)
+  [x] Pie chart: Book distribution by category
+  [x] Full book inventory management (add, edit, delete, bookmark)
+  [x] Full reader/member management (add, edit, delete)
+  [x] Book issue and return workflow with due dates (14-day loan period)
+  [x] Overdue transaction detection
+  [x] Real-time notification center (stock alerts + Firestore notifications)
+  [x] Global search bar (books + readers)
+  [x] Automated welcome emails for new readers (EmailJS)
+  [x] Automated book-issued confirmation emails (EmailJS)
+  [x] Responsive design (mobile-friendly with collapsible sidebar)
+  [x] Glassmorphism dark-mode UI design
+  [x] Protected routes (unauthorized users cannot access dashboard)
+  [x] Data integrity: available count never exceeds total quantity
+  [x] Race-condition guard when issuing a book (re-checks availability)
+  [x] Data repair utility for fixing corrupted book inventory counts
+
+================================================================================
+14. KNOWN LIMITATIONS
+================================================================================
+
+  - Only one level of admin exists (no roles like "super admin" vs "librarian").
+  - The app does not support image upload for books or reader photos.
+  - EmailJS free plan has a limit of 200 emails/month.
+  - The search bar only shows 3 results per category.
+  - Firebase Firestore free tier (Spark plan) has daily read/write limits.
+  - No pagination on long lists (all records are loaded at once).
+  - No mobile-specific search bar (search only visible on md+ screens).
+
+================================================================================
+                         END OF DOCUMENT
+================================================================================
