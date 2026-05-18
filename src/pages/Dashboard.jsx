@@ -61,6 +61,9 @@ const Dashboard = () => {
         available,
         issued: Math.max(0, total - available)
       }));
+    }, (error) => {
+      console.error("Error fetching books:", error);
+      setLoading(false);
     });
 
     // Users listener for active members
@@ -70,6 +73,9 @@ const Dashboard = () => {
         ...prev,
         activeMembers: activeCount
       }));
+    }, (error) => {
+      console.error("Error fetching users:", error);
+      setLoading(false);
     });
 
     // Transactions listener for activity
@@ -105,6 +111,9 @@ const Dashboard = () => {
       });
       
       setActivityData(months);
+      setLoading(false);
+    }, (error) => {
+      console.error("Error fetching transactions:", error);
       setLoading(false);
     });
 

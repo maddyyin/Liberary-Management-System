@@ -60,6 +60,9 @@ const Transactions = () => {
       }));
       setTransactions(txData);
       setLoading(false);
+    }, (error) => {
+      console.error("Error fetching transactions:", error);
+      setLoading(false);
     });
 
     return () => unsubscribe();
