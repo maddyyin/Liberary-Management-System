@@ -3,7 +3,7 @@
               Library Management System - Complete Documentation
 ================================================================================
 
-Last Updated : 2026-03-28
+Last Updated : 2026-05-18
 Project Path : C:\Users\sahil\Desktop\lib-management
 
 ================================================================================
@@ -507,6 +507,22 @@ To deploy to Firebase Hosting:
   - Firebase Firestore free tier (Spark plan) has daily read/write limits.
   - No pagination on long lists (all records are loaded at once).
   - No mobile-specific search bar (search only visible on md+ screens).
+
+================================================================================
+15. RECENT UPDATES & BUG FIXES (May 2026)
+================================================================================
+
+  - Fixed a missing export error (`addUser`) in the `ReaderModal` component by
+    correctly importing `addReader` and `updateReader` from `userService.js`.
+  - Resolved an infinite loading and "sudden crash" issue on the Dashboard and 
+    Transactions pages. This was caused by unhandled Firebase "Missing or 
+    insufficient permissions" exceptions. Added robust error handlers to all 
+    `onSnapshot` listeners to gracefully stop loading and prevent Vite dev server 
+    overlay crashes.
+  - Cleaned up repository structure by removing temporary Vite and ESLint log 
+    files, and resolved Git merge conflicts in `.gitignore`.
+  - Documented instructions for updating Firebase Firestore Security Rules directly
+    in the Firebase Console to `allow read, write: if request.auth != null;`.
 
 ================================================================================
                          END OF DOCUMENT
