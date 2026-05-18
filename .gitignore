@@ -6,11 +6,35 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+/firebase-debug.log
+/firebase-debug.*.log
 
+# Dependencies
 node_modules
+
+# Build
 dist
 dist-ssr
+
+# Environment files (local configs)
 *.local
+/.env.*
+
+# Firebase build and deployment files
+.firebaserc
+/firebase.json
+*.cache
+hosting/.cache
+
+# Firebase Functions
+/functions/node_modules/
+/functions/.env
+/functions/package-lock.json
+
+# Firebase Emulators
+/firebase-*.zip
+/.firebase/
+/emulator-ui/
 
 # Editor directories and files
 .vscode/*
