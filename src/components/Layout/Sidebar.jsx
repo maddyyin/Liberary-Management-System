@@ -30,7 +30,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
             <BookOpen size={24} />
           </div>
           <h1 className="text-xl font-bold bg-gradient-to-r from-white to-textMuted bg-clip-text text-transparent">
-            Library Admin
+            Your Librarian
           </h1>
         </div>
         <button 
