@@ -9,7 +9,7 @@ import toast from 'react-hot-toast';
 import { addNotification } from '../../services/notificationService';
 import { sendBookIssuedEmail } from '../../services/emailService';
 
-const IssueBookModal = ({ isOpen, onClose }) => {
+const IssueBookModal = ({ isOpen, onClose, preSelectedBookId }) => {
   const [loading, setLoading] = useState(false);
   const [books, setBooks] = useState([]);
   const [readers, setReaders] = useState([]);
@@ -20,10 +20,10 @@ const IssueBookModal = ({ isOpen, onClose }) => {
   useEffect(() => {
     if (isOpen) {
       fetchData();
-      setSelectedBookId('');
+      setSelectedBookId(preSelectedBookId || '');
       setSelectedReaderId('');
     }
-  }, [isOpen]);
+  }, [isOpen, preSelectedBookId]);
 
   const fetchData = async () => {
     setFetchingData(true);

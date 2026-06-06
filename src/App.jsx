@@ -12,6 +12,7 @@ import Dashboard from './pages/Dashboard';
 import ManageBooks from './pages/ManageBooks';
 import Readers from './pages/Readers';
 import Transactions from './pages/Transactions';
+import Challenges from './pages/Challenges';
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
             <Route path="/books" element={<ManageBooks />} />
             <Route path="/readers" element={<Readers />} />
             <Route path="/transactions" element={<Transactions />} />
+            <Route path="/challenges" element={<Challenges />} />
           </Route>
 
           {/* Fallback routing */}

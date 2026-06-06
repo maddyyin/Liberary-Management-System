@@ -3,24 +3,52 @@ import { BookMarked, BookX, Users, TrendingUp, BookOpen, Loader2 } from 'lucide-
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { motion, useMotionTemplate, useMotionValue } from 'framer-motion';
 
 // eslint-disable-next-line no-unused-vars
-const StatCard = ({ title, value, icon: Icon, colorClass, trend }) => (
-  <div className="glass-card p-6 flex flex-col group hover:border-white/20 transition-all duration-300">
-    <div className="flex justify-between items-start mb-4">
-      <div className={`p-3 rounded-xl ${colorClass}`}>
-        <Icon size={24} className="text-white" />
+const StatCard = ({ title, value, icon: Icon, colorClass, trend }) => {
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  function handleMouseMove({ currentTarget, clientX, clientY }) {
+    const { left, top } = currentTarget.getBoundingClientRect();
+    mouseX.set(clientX - left);
+    mouseY.set(clientY - top);
+  }
+
+  return (
+    <div
+      onMouseMove={handleMouseMove}
+      className="glass-card p-6 flex flex-col group relative overflow-hidden hover:border-white/20 transition-all duration-300"
+    >
+      {/* Interactive hover glow */}
+      <motion.div
+        className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition duration-300"
+        style={{
+          background: useMotionTemplate`
+            radial-gradient(
+              250px circle at ${mouseX}px ${mouseY}px,
+              rgba(99, 102, 241, 0.15),
+              transparent 80%
+            )
+          `,
+        }}
+      />
+      <div className="flex justify-between items-start mb-4 z-10">
+        <div className={`p-3 rounded-xl ${colorClass}`}>
+          <Icon size={24} className="text-white" />
+        </div>
+        <span className="text-sm font-medium text-green-400 flex items-center gap-1 bg-green-400/10 px-2 py-1 rounded-lg">
+          <TrendingUp size={14} /> {trend}
+        </span>
       </div>
-      <span className="text-sm font-medium text-green-400 flex items-center gap-1 bg-green-400/10 px-2 py-1 rounded-lg">
-        <TrendingUp size={14} /> {trend}
-      </span>
+      <div className="mt-2 z-10">
+        <h3 className="text-textMuted text-sm font-medium mb-1">{title}</h3>
+        <div className="text-3xl font-bold text-white tracking-tight">{value}</div>
+      </div>
     </div>
-    <div className="mt-2">
-      <h3 className="text-textMuted text-sm font-medium mb-1">{title}</h3>
-      <div className="text-3xl font-bold text-white tracking-tight">{value}</div>
-    </div>
-  </div>
-);
+  );
+};
 
 const Dashboard = () => {
   const [stats, setStats] = useState({

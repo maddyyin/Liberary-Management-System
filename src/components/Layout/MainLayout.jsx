@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopNavbar from './TopNavbar';
+import LibrarianAI from './LibrarianAI';
 
 const MainLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -19,11 +20,14 @@ const MainLayout = () => {
         />
       )}
       
-      <main className="md:pl-64 pt-20 transition-all duration-300">
+      <main className="md:pl-72 pt-20 transition-all duration-300">
         <div className="p-4 md:p-8 max-w-7xl mx-auto">
           <Outlet />
         </div>
       </main>
+
+      {/* Floating AI Librarian Assistant */}
+      <LibrarianAI />
     </div>
   );
 };
